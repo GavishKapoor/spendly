@@ -12,7 +12,13 @@ from flask import (
 )
 from werkzeug.security import check_password_hash
 
-from database.db import create_user, get_db, get_user_by_email, init_db, seed_db
+from database.db import create_user, get_user_by_email, init_db, seed_db
+from database.queries import (
+    get_category_breakdown,
+    get_recent_transactions,
+    get_summary_stats,
+    get_user_by_id,
+)
 
 app = Flask(__name__)
 # Development-only key, signs the session cookie. Replace before deploying.
@@ -24,52 +30,22 @@ with app.app_context():
 
 
 # ------------------------------------------------------------------ #
-# Sample profile data — Step 5 replaces it with database/db.py calls  #
+# Profile page data                                                  #
 # ------------------------------------------------------------------ #
 
-SAMPLE_USER = {
-    "name": "Demo User",
-    "email": "demo@spendly.com",
-    "initials": "DU",
-    "member_since": "November 2026",
-}
+# Transaction history
+def _profile_transactions(user_id):
+    return get_recent_transactions(user_id)
 
-SAMPLE_STATS = {
-    "total_spent": 6348.00,
-    "transaction_count": 8,
-    "top_category": "Shopping",
-}
 
-# Newest first.
-SAMPLE_TRANSACTIONS = [
-    {"date": "2026-11-27", "description": "Stationery",
-     "category": "Other", "amount": 150.00},
-    {"date": "2026-11-23", "description": "Dinner with friends",
-     "category": "Food", "amount": 280.00},
-    {"date": "2026-11-19", "description": "New shoes",
-     "category": "Shopping", "amount": 2300.00},
-    {"date": "2026-11-15", "description": "Movie tickets",
-     "category": "Entertainment", "amount": 499.00},
-    {"date": "2026-11-12", "description": "Pharmacy",
-     "category": "Health", "amount": 650.00},
-    {"date": "2026-11-08", "description": "Electricity bill",
-     "category": "Bills", "amount": 1899.00},
-    {"date": "2026-11-04", "description": "Metro card recharge",
-     "category": "Transport", "amount": 120.00},
-    {"date": "2026-11-01", "description": "Groceries",
-     "category": "Food", "amount": 450.00},
-]
+# Summary stats
+def _profile_stats(user_id):
+    return get_summary_stats(user_id)
 
-# Largest first. `percent` is the whole-number share of total_spent.
-SAMPLE_CATEGORIES = [
-    {"name": "Shopping", "total": 2300.00, "percent": 36},
-    {"name": "Bills", "total": 1899.00, "percent": 30},
-    {"name": "Food", "total": 730.00, "percent": 11},
-    {"name": "Health", "total": 650.00, "percent": 10},
-    {"name": "Entertainment", "total": 499.00, "percent": 8},
-    {"name": "Other", "total": 150.00, "percent": 2},
-    {"name": "Transport", "total": 120.00, "percent": 2},
-]
+
+# Category breakdown
+def _profile_categories(user_id):
+    return get_category_breakdown(user_id)
 
 
 # ------------------------------------------------------------------ #
@@ -149,14 +125,21 @@ def logout():
 
 @app.route("/profile")
 def profile():
-    if not session.get("user_id"):
+    user_id = session.get("user_id")
+    if not user_id:
         return redirect(url_for("login"))
+    user = get_user_by_id(user_id)
+    if user is None:
+        # Stale session: clear it, or /login and /profile redirect forever.
+        session.clear()
+        return redirect(url_for("login"))
+    user["initials"] = "".join(w[0] for w in user["name"].split()[:2]).upper()
     return render_template(
         "profile.html",
-        user=SAMPLE_USER,
-        stats=SAMPLE_STATS,
-        transactions=SAMPLE_TRANSACTIONS,
-        categories=SAMPLE_CATEGORIES,
+        user=user,
+        stats=_profile_stats(user_id),
+        transactions=_profile_transactions(user_id),
+        categories=_profile_categories(user_id),
     )
 
 

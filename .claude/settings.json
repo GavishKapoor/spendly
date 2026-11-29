@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "agents-observe": {
+      "source": {
+        "source": "github",
+        "repo": "simple10/agents-observe"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "agents-observe@agents-observe": true
+  }
+}

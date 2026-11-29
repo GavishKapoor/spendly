@@ -11,7 +11,8 @@ Spendly is a lightweight personal expense tracker built with Flask and SQLite.
 spendly/
 ├── app.py              # All routes — single file, no blueprints
 ├── database/
-│   └── db.py           # SQLite helpers: get_db(), init_db(), seed_db()
+│   ├── db.py           # SQLite helpers: get_db(), init_db(), seed_db()
+│   └── queries.py      # Read query helpers for the profile page
 ├── templates/
 │   ├── base.html       # Shared layout — all templates must extend this
 │   └── *.html          # One template per page
@@ -26,7 +27,7 @@ spendly/
 
 **Where things belong:**
 - New routes → `app.py` only, no blueprints
-- DB logic → `database/db.py` only, never inline in routes
+- DB logic → `database/` only, never inline in routes: connection, schema, seed and auth helpers in `db.py`; read query helpers in `queries.py`
 - New pages → new `.html` file extending `base.html`
 - Page-specific styles → new `.css` file, not inline `<style>` tags
 
@@ -97,7 +98,7 @@ pytest -s
 | `GET /login` | Implemented — renders `login.html` |
 | `POST /login` | Implemented — signs the user in and redirects to `/profile`; signed-in visitors to `/login` or `/register` are sent there too |
 | `GET /logout` | Implemented — clears the session and redirects to `/` |
-| `GET /profile` | Implemented — renders `profile.html` with sample data; redirects to `/login` when signed out |
+| `GET /profile` | Implemented — renders `profile.html` with the signed-in user's data; redirects to `/login` when signed out or when the user no longer exists |
 | `GET /expenses/add` | Stub — Step 7 |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
@@ -110,7 +111,7 @@ pytest -s
 
 - **Never use raw string returns for stub routes** once a step is implemented — always render a template
 - **Never hardcode URLs** in templates — always use `url_for()`
-- **Never put DB logic in route functions** — it belongs in `database/db.py`
+- **Never put DB logic in route functions** — it belongs in `database/` (`db.py` or `queries.py`)
 - **Never install new packages** mid-feature without flagging it — keep `requirements.txt` in sync
 - **Never use JS frameworks** — the frontend is intentionally vanilla
 - **`database/db.py` implements `get_db()`, `init_db()`, `seed_db()`** (Step 1) — DB file is `expense_tracker.db` in the project root (gitignored); demo login `demo@spendly.com` / `demo123`

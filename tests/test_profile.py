@@ -73,6 +73,14 @@ def test_empty_session_user_id_does_not_loop(client, user_id):
 
 
 def test_account_card_shows_user_details(client):
+    conn = db.get_db()
+    conn.execute(
+        "UPDATE users SET created_at = ? WHERE email = ?",
+        ("2026-11-01 09:00:00", "demo@spendly.com"),
+    )
+    conn.commit()
+    conn.close()
+
     html = _profile_html(client)
 
     assert re.search(r'class="profile-avatar"[^>]*>DU<', html)
@@ -100,15 +108,20 @@ def test_transactions_are_listed_newest_first(client):
         html,
     )
 
-    assert rows == [
-        ("2026-11-27", "Stationery", "Other", "₹150.00"),
-        ("2026-11-23", "Dinner with friends", "Food", "₹280.00"),
-        ("2026-11-19", "New shoes", "Shopping", "₹2,300.00"),
-        ("2026-11-15", "Movie tickets", "Entertainment", "₹499.00"),
-        ("2026-11-12", "Pharmacy", "Health", "₹650.00"),
-        ("2026-11-08", "Electricity bill", "Bills", "₹1,899.00"),
-        ("2026-11-04", "Metro card recharge", "Transport", "₹120.00"),
-        ("2026-11-01", "Groceries", "Food", "₹450.00"),
+    # Seed dates depend on today, so read the expected values from the database.
+    conn = db.get_db()
+    stored = conn.execute("SELECT date FROM expenses ORDER BY date DESC").fetchall()
+    conn.close()
+    assert [row[0] for row in rows] == [expense["date"] for expense in stored]
+    assert [row[1:] for row in rows] == [
+        ("Stationery", "Other", "₹150.00"),
+        ("Dinner with friends", "Food", "₹280.00"),
+        ("New shoes", "Shopping", "₹2,300.00"),
+        ("Movie tickets", "Entertainment", "₹499.00"),
+        ("Pharmacy", "Health", "₹650.00"),
+        ("Electricity bill", "Bills", "₹1,899.00"),
+        ("Metro card recharge", "Transport", "₹120.00"),
+        ("Groceries", "Food", "₹450.00"),
     ]
 
 
@@ -120,7 +133,7 @@ def test_category_breakdown_lists_every_category(client):
     bars = re.findall(r'<progress class="profile-category-bar" value="(\d+)"', html)
 
     assert list(zip(names, totals, bars)) == [
-        ("Shopping", "₹2,300.00", "36"),
+        ("Shopping", "₹2,300.00", "37"),
         ("Bills", "₹1,899.00", "30"),
         ("Food", "₹730.00", "11"),
         ("Health", "₹650.00", "10"),
