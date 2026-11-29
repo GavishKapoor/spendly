@@ -106,10 +106,10 @@
                     <li>
                         <div class="profile-category-head">
                             <span class="profile-category-name">{{ category.name }}</span>
-                            <span class="profile-category-total">{{ money(category.total) }}</span>
+                            <span class="profile-category-total">{{ money(category.amount) }}</span>
                         </div>
-                        <progress class="profile-category-bar" value="{{ category.percent }}" max="100"
-                                  aria-label="{{ category.name }} share of total spending">{{ category.percent }}%</progress>
+                        <progress class="profile-category-bar" value="{{ category.pct }}" max="100"
+                                  aria-label="{{ category.name }} share of total spending">{{ category.pct }}%</progress>
                     </li>
                     {% endfor %}
                 </ul>
