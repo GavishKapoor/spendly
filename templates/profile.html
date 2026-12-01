@@ -49,6 +49,35 @@
             </div>
         </header>
 
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="auth-{{ category }}" role="alert">{{ message }}</div>
+        {% endfor %}
+
+        <section class="profile-card profile-filter" aria-label="Date filter">
+            <div class="profile-filter-presets">
+                {% for preset in filter_presets %}
+                <a href="{{ url_for('profile', date_from=preset.date_from, date_to=preset.date_to) }}"
+                   class="btn-ghost{% if preset.active %} is-active{% endif %}"
+                   {% if preset.active %}aria-current="true"{% endif %}>{{ preset.label }}</a>
+                {% endfor %}
+            </div>
+
+            <form method="get" action="{{ url_for('profile') }}"
+                  class="profile-filter-form{% if custom_active %} is-active{% endif %}">
+                <div class="profile-filter-field">
+                    <label for="profile-date-from">From</label>
+                    <input type="date" id="profile-date-from" name="date_from"
+                           class="form-input" value="{{ date_from or '' }}">
+                </div>
+                <div class="profile-filter-field">
+                    <label for="profile-date-to">To</label>
+                    <input type="date" id="profile-date-to" name="date_to"
+                           class="form-input" value="{{ date_to or '' }}">
+                </div>
+                <button type="submit" class="btn-primary">Apply</button>
+            </form>
+        </section>
+
         <section class="profile-stats" aria-label="Spending summary">
             <div class="profile-card profile-stat">
                 <span class="profile-stat-label">{{ icon("wallet") }} Total spent</span>

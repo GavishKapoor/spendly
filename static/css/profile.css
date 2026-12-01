@@ -74,6 +74,68 @@
 }
 
 /* ------------------------------------------------------------------ */
+/* Date filter                                                         */
+/* ------------------------------------------------------------------ */
+
+/* The column gap already spaces the error message. */
+.profile-inner > .auth-error { margin-bottom: 0; }
+
+.profile-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.profile-filter-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.profile-filter .btn-ghost,
+.profile-filter .btn-primary { padding: 0.5rem 1rem; }
+
+/* Scoped so it also outranks the .btn-ghost hover rule. */
+.profile-filter .btn-ghost.is-active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--paper);
+}
+
+/* The transparent border stops the layout shifting when the form is active. */
+.profile-filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    padding: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+}
+
+.profile-filter-form.is-active {
+    border-color: var(--accent);
+    background: var(--accent-light);
+}
+
+.profile-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: var(--ink-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.profile-filter .form-input {
+    width: auto;
+    padding: 0.4rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+/* ------------------------------------------------------------------ */
 /* Summary stats                                                       */
 /* ------------------------------------------------------------------ */
 
@@ -254,4 +316,8 @@
     .profile-card { padding: 1rem; }
     .profile-user { gap: 1rem; }
     .profile-name { font-size: 1.5rem; }
+    .profile-filter-form,
+    .profile-filter-field { width: 100%; }
+    .profile-filter .form-input { width: 100%; }
+    .profile-filter .btn-primary { width: 100%; }
 }
