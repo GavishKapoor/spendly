@@ -95,6 +95,25 @@ def get_user_by_email(email):
         conn.close()
 
 
+def insert_expense(user_id, amount, category, expense_date, description):
+    """Insert an expense for `user_id` and return the new id.
+
+    Expects validated input. Raises sqlite3.IntegrityError if a table
+    constraint is violated (amount, category or date) or the user is missing.
+    """
+    conn = get_db()
+    try:
+        cursor = conn.execute(
+            "INSERT INTO expenses (user_id, amount, category, date, description) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (user_id, amount, category, expense_date, description),
+        )
+        conn.commit()
+        return cursor.lastrowid
+    finally:
+        conn.close()
+
+
 def _current_month_dates(count):
     """Return `count` ISO dates spread evenly from the 1st of this month to today."""
     today = date.today()
