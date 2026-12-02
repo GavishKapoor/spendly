@@ -1,4 +1,8 @@
 {
+  "enabledPlugins": {
+    "agents-observe@agents-observe": true,
+    "figma@anthropic-plugin-directory": true
+  },
   "extraKnownMarketplaces": {
     "agents-observe": {
       "source": {
@@ -6,8 +10,5 @@
         "repo": "simple10/agents-observe"
       }
     }
-  },
-  "enabledPlugins": {
-    "agents-observe@agents-observe": true
   }
 }

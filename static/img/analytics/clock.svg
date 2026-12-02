@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Outlined clock" clip-path="url(#clip0_0_11)">
+<path id="Vector" d="M37.5 20C37.5 29.665 29.665 37.5 20 37.5C10.335 37.5 2.5 29.665 2.5 20C2.5 10.335 10.335 2.5 20 2.5C29.665 2.5 37.5 10.335 37.5 20Z" stroke-width="3.6" stroke="#FAFCFB"/>
+<path id="Vector_2" d="M20 10.7V20L26.2 25.5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#FAFCFB"/>
+</g>
+<defs>
+<clipPath id="clip0_0_11">
+<rect width="40" height="40" fill="white"/>
+</clipPath>
+</defs>
+</svg>

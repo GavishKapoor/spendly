@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics — Spendly{% endblock %}
+
+{% block head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="analytics-page">
+    <div class="analytics-backdrop">
+        <div class="analytics-card">
+            <img class="analytics-glow analytics-glow-top" src="{{ url_for('static', filename='img/analytics/corner-glow.svg') }}" alt="">
+            <img class="analytics-glow analytics-glow-bottom" src="{{ url_for('static', filename='img/analytics/corner-glow.svg') }}" alt="">
+
+            <div class="analytics-clock-tile">
+                <img src="{{ url_for('static', filename='img/analytics/clock.svg') }}" width="40" height="40" alt="">
+            </div>
+
+            <span class="analytics-badge">COMING SOON</span>
+
+            <h1 class="analytics-title">Advanced Analytics</h1>
+            <p class="analytics-text">We're working on powerful insights and visualizations to help you understand your spending patterns better.</p>
+
+            <img class="analytics-dots" src="{{ url_for('static', filename='img/analytics/progress-dots.svg') }}" width="50" height="12" alt="">
+            <p class="analytics-note">We're crafting something special</p>
+        </div>
+    </div>
+
+    <a href="{{ url_for('profile') }}" class="analytics-help" aria-label="Back to profile" title="Back to profile">
+        <img src="{{ url_for('static', filename='img/analytics/help.svg') }}" width="24" height="24" alt="">
+    </a>
+</section>
+{% endblock %}
