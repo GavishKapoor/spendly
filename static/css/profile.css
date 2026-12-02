@@ -179,6 +179,24 @@
     gap: 1.5rem;
 }
 
+.profile-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.profile-card-head .profile-card-title {
+    margin-bottom: 0;
+}
+
+.profile-add-btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+}
+
 .profile-card-title {
     display: flex;
     align-items: center;

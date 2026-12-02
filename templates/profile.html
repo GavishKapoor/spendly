@@ -96,9 +96,12 @@
         <div class="profile-columns">
 
             <section class="profile-card" aria-labelledby="profile-transactions-title">
-                <h2 class="profile-card-title" id="profile-transactions-title">
-                    {{ icon("list") }} Recent transactions
-                </h2>
+                <div class="profile-card-head">
+                    <h2 class="profile-card-title" id="profile-transactions-title">
+                        {{ icon("list") }} Recent transactions
+                    </h2>
+                    <a href="{{ url_for('add_expense') }}" class="btn-primary profile-add-btn">Add Expense</a>
+                </div>
                 <div class="profile-table-wrap" role="region" tabindex="0"
                      aria-label="Scrollable transactions table">
                     <table class="profile-table">

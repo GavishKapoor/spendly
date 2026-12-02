@@ -99,7 +99,8 @@ pytest -s
 | `POST /login` | Implemented — signs the user in and redirects to `/profile`; signed-in visitors to `/login` or `/register` are sent there too |
 | `GET /logout` | Implemented — clears the session and redirects to `/` |
 | `GET /profile` | Implemented — renders `profile.html` with the signed-in user's data; redirects to `/login` when signed out or when the user no longer exists |
-| `GET /expenses/add` | Stub — Step 7 |
+| `GET /expenses/add` | Implemented — renders `add_expense.html`; redirects to `/login` when signed out |
+| `POST /expenses/add` | Implemented — validates, saves via `insert_expense()` in `db.py`, redirects to `/profile` |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
 

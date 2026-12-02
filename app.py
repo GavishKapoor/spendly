@@ -1,4 +1,6 @@
 import calendar
+import math
+import os
 import sqlite3
 from datetime import date, datetime
 
@@ -14,7 +16,14 @@ from flask import (
 )
 from werkzeug.security import check_password_hash
 
-from database.db import create_user, get_user_by_email, init_db, seed_db
+from database.db import (
+    CATEGORIES,
+    create_user,
+    get_user_by_email,
+    init_db,
+    insert_expense,
+    seed_db,
+)
 from database.queries import (
     get_category_breakdown,
     get_recent_transactions,
@@ -24,7 +33,7 @@ from database.queries import (
 
 app = Flask(__name__)
 # Development-only key, signs the session cookie. Replace before deploying.
-app.secret_key = "spendly-dev-secret-key"
+app.secret_key = os.environ.get("SECRET_KEY", "spendly-dev-secret-key")
 
 with app.app_context():
     init_db()
@@ -108,6 +117,74 @@ def _date_presets(today, date_from, date_to):
 
 
 # ------------------------------------------------------------------ #
+# Signed-in user                                                      #
+# ------------------------------------------------------------------ #
+
+def _current_user():
+    """Return the signed-in user's profile dict, or None when signed out.
+
+    The dict has no id; read it from session["user_id"].
+
+    A session whose user no longer exists is cleared, or /login and the
+    protected pages would redirect to each other forever.
+    """
+    user_id = session.get("user_id")
+    if not user_id:
+        return None
+    user = get_user_by_id(user_id)
+    if user is None:
+        session.clear()
+    return user
+
+
+# ------------------------------------------------------------------ #
+# Add expense form                                                    #
+# ------------------------------------------------------------------ #
+
+EXPENSE_FIELDS = ("amount", "category", "date", "description")
+MAX_DESCRIPTION_LENGTH = 200
+
+
+def _validate_expense_form(form):
+    """Return (expense_kwargs, None) for a valid form, else (None, error)."""
+    raw_amount = form.get("amount", "").strip()
+    if not raw_amount:
+        return None, "Amount is required."
+    try:
+        amount = float(raw_amount)
+    except ValueError:
+        return None, "Amount must be a number."
+    # float() accepts "nan" and "inf", which the database would not reject.
+    if not math.isfinite(amount):
+        return None, "Amount must be a number."
+    # Round first: 0.004 becomes 0.0, which the amount > 0 CHECK would reject.
+    amount = round(amount, 2)
+    if amount <= 0:
+        return None, "Amount must be at least 0.01."
+
+    category = form.get("category", "").strip()
+    if category not in CATEGORIES:
+        return None, "Please choose a valid category."
+
+    expense_date = _parse_date(form.get("date", "").strip())
+    if expense_date is None:
+        return None, "Please enter a valid date."
+
+    description = form.get("description", "").strip()
+    if len(description) > MAX_DESCRIPTION_LENGTH:
+        return None, (
+            f"Description must be {MAX_DESCRIPTION_LENGTH} characters or fewer."
+        )
+
+    return {
+        "amount": amount,
+        "category": category,
+        "expense_date": expense_date,
+        "description": description or None,
+    }, None
+
+
+# ------------------------------------------------------------------ #
 # Routes                                                              #
 # ------------------------------------------------------------------ #
 
@@ -184,14 +261,10 @@ def logout():
 
 @app.route("/profile")
 def profile():
-    user_id = session.get("user_id")
-    if not user_id:
-        return redirect(url_for("login"))
-    user = get_user_by_id(user_id)
+    user = _current_user()
     if user is None:
-        # Stale session: clear it, or /login and /profile redirect forever.
-        session.clear()
         return redirect(url_for("login"))
+    user_id = session["user_id"]
     user["initials"] = "".join(w[0] for w in user["name"].split()[:2]).upper()
     # Read after the auth checks, so a redirect never carries a filter error.
     date_from, date_to = _date_range()
@@ -209,6 +282,39 @@ def profile():
     )
 
 
+@app.route("/analytics")
+def analytics():
+    if _current_user() is None:
+        return redirect(url_for("login"))
+    return render_template("analytics.html")
+
+
+@app.route("/expenses/add", methods=["GET", "POST"])
+def add_expense():
+    user = _current_user()
+    if user is None:
+        return redirect(url_for("login"))
+    if request.method == "POST":
+        expense, error = _validate_expense_form(request.form)
+        if error is None:
+            insert_expense(session["user_id"], **expense)
+            flash("Expense added.", "success")
+            return redirect(url_for("profile"))
+        flash(error, "error")
+        values = {
+            field: request.form.get(field, "").strip()
+            for field in EXPENSE_FIELDS
+        }
+    else:
+        values = {"date": date.today().isoformat()}
+    return render_template(
+        "add_expense.html",
+        categories=CATEGORIES,
+        values=values,
+        max_description=MAX_DESCRIPTION_LENGTH,
+    )
+
+
 @app.route("/terms")
 def terms():
     return render_template("terms.html")
@@ -223,11 +329,6 @@ def privacy():
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
 
-@app.route("/expenses/add")
-def add_expense():
-    return "Add expense — coming in Step 7"
-
-
 @app.route("/expenses/<int:id>/edit")
 def edit_expense(id):
     return "Edit expense — coming in Step 8"
@@ -239,4 +340,4 @@ def delete_expense(id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5001)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1", port=5001)
