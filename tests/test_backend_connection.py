@@ -134,7 +134,7 @@ def test_transactions_for_seed_user_are_newest_first(demo_id):
 
     assert [t["description"] for t in transactions] == SEED_DESCRIPTIONS
     assert all(
-        set(t) == {"date", "description", "category", "amount"}
+        set(t) == {"id", "date", "description", "category", "amount"}
         for t in transactions
     )
     dates = [t["date"] for t in transactions]

@@ -339,3 +339,13 @@
     .profile-filter .form-input { width: 100%; }
     .profile-filter .btn-primary { width: 100%; }
 }
+
+/* Edit link in the transaction table */
+.profile-edit-link {
+    color: var(--accent);
+    font-weight: 500;
+}
+
+.profile-edit-link:hover {
+    text-decoration: underline;
+}

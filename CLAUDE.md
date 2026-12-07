@@ -101,7 +101,8 @@ pytest -s
 | `GET /profile` | Implemented — renders `profile.html` with the signed-in user's data; redirects to `/login` when signed out or when the user no longer exists |
 | `GET /expenses/add` | Implemented — renders `add_expense.html`; redirects to `/login` when signed out |
 | `POST /expenses/add` | Implemented — validates, saves via `insert_expense()` in `db.py`, redirects to `/profile` |
-| `GET /expenses/<id>/edit` | Stub — Step 8 |
+| `GET /expenses/<id>/edit` | Implemented — renders `edit_expense.html` pre-filled; redirects to `/login` when signed out; 404 unless the expense is the user's own |
+| `POST /expenses/<id>/edit` | Implemented — validates, saves via `update_expense()` in `db.py`, redirects to `/profile` |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
 
 **Do not implement a stub route unless the active task explicitly targets that step.**
