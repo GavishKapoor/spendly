@@ -23,9 +23,11 @@ from database.db import (
     init_db,
     insert_expense,
     seed_db,
+    update_expense,
 )
 from database.queries import (
     get_category_breakdown,
+    get_expense_by_id,
     get_recent_transactions,
     get_summary_stats,
     get_user_by_id,
@@ -138,11 +140,13 @@ def _current_user():
 
 
 # ------------------------------------------------------------------ #
-# Add expense form                                                    #
+# Expense form                                                        #
 # ------------------------------------------------------------------ #
 
 EXPENSE_FIELDS = ("amount", "category", "date", "description")
 MAX_DESCRIPTION_LENGTH = 200
+# SQLite cannot bind a larger integer, so larger ids must not reach a query.
+MAX_EXPENSE_ID = 2**63 - 1
 
 
 def _validate_expense_form(form):
@@ -315,6 +319,44 @@ def add_expense():
     )
 
 
+@app.route(
+    f"/expenses/<int(max={MAX_EXPENSE_ID}):id>/edit", methods=["GET", "POST"]
+)
+def edit_expense(id):
+    if _current_user() is None:
+        return redirect(url_for("login"))
+    user_id = session["user_id"]
+    stored = get_expense_by_id(id, user_id)
+    if stored is None:
+        abort(404)
+    if request.method == "POST":
+        expense, error = _validate_expense_form(request.form)
+        if error is None:
+            if not update_expense(id, user_id, **expense):
+                abort(404)
+            flash("Expense updated.", "success")
+            return redirect(url_for("profile"))
+        flash(error, "error")
+        values = {
+            field: request.form.get(field, "").strip()
+            for field in EXPENSE_FIELDS
+        }
+    else:
+        values = {
+            "amount": f"{stored['amount']:.2f}",
+            "category": stored["category"],
+            "date": stored["date"],
+            "description": stored["description"] or "",
+        }
+    return render_template(
+        "edit_expense.html",
+        expense_id=id,
+        categories=CATEGORIES,
+        values=values,
+        max_description=MAX_DESCRIPTION_LENGTH,
+    )
+
+
 @app.route("/terms")
 def terms():
     return render_template("terms.html")
@@ -328,11 +370,6 @@ def privacy():
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/expenses/<int:id>/edit")
-def edit_expense(id):
-    return "Edit expense — coming in Step 8"
-
 
 @app.route("/expenses/<int:id>/delete")
 def delete_expense(id):

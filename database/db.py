@@ -114,6 +114,27 @@ def insert_expense(user_id, amount, category, expense_date, description):
         conn.close()
 
 
+def update_expense(
+    expense_id, user_id, amount, category, expense_date, description
+):
+    """Update one of `user_id`'s expenses and return the number of rows changed.
+
+    Expects validated input. Returns 0 if the user has no expense with that id.
+    Raises sqlite3.IntegrityError if a table constraint is violated.
+    """
+    conn = get_db()
+    try:
+        cursor = conn.execute(
+            "UPDATE expenses SET amount = ?, category = ?, date = ?, "
+            "description = ? WHERE id = ? AND user_id = ?",
+            (amount, category, expense_date, description, expense_id, user_id),
+        )
+        conn.commit()
+        return cursor.rowcount
+    finally:
+        conn.close()
+
+
 def _current_month_dates(count):
     """Return `count` ISO dates spread evenly from the 1st of this month to today."""
     today = date.today()

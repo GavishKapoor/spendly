@@ -33,12 +33,12 @@ def _date_filter(date_from, date_to):
 
 # Transaction history
 def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
-    """Return up to `limit` dicts (date, description, category, amount)."""
+    """Return up to `limit` dicts (id, date, description, category, amount)."""
     date_sql, date_params = _date_filter(date_from, date_to)
     conn = get_db()
     try:
         rows = conn.execute(
-            "SELECT date, COALESCE(description, '') AS description, "
+            "SELECT id, date, COALESCE(description, '') AS description, "
             "category, amount FROM expenses WHERE user_id = ?"
             + date_sql
             + " ORDER BY date DESC, id DESC LIMIT ?",
@@ -47,6 +47,24 @@ def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
     finally:
         conn.close()
     return [dict(row) for row in rows]
+
+
+# Single expense
+def get_expense_by_id(expense_id, user_id):
+    """Return the user's expense as a dict, or None if they have no such id.
+
+    The keys are id, amount, category, date and description.
+    """
+    conn = get_db()
+    try:
+        row = conn.execute(
+            "SELECT id, amount, category, date, description FROM expenses "
+            "WHERE id = ? AND user_id = ?",
+            (expense_id, user_id),
+        ).fetchone()
+    finally:
+        conn.close()
+    return dict(row) if row else None
 
 
 # Summary stats
