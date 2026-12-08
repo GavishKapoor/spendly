@@ -123,7 +123,10 @@
                                 <td>{{ transaction.description }}</td>
                                 <td><span class="category-badge">{{ transaction.category }}</span></td>
                                 <td class="profile-amount">{{ money(transaction.amount) }}</td>
-                                <td><a href="{{ url_for('edit_expense', id=transaction.id) }}" class="profile-edit-link">Edit</a></td>
+                                <td class="profile-actions">
+                                    <a href="{{ url_for('edit_expense', id=transaction.id) }}" class="profile-edit-link">Edit</a>
+                                    <a href="{{ url_for('delete_expense', id=transaction.id) }}" class="profile-delete-link">Delete</a>
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>

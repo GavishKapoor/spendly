@@ -7,7 +7,11 @@ from datetime import date
 from werkzeug.security import generate_password_hash
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DB_PATH = os.path.join(BASE_DIR, "expense_tracker.db")
+# A host with a persistent disk points DATABASE_PATH at it.
+# "or", not a default: SQLite treats an empty path as a throwaway database.
+DB_PATH = os.environ.get("DATABASE_PATH") or os.path.join(
+    BASE_DIR, "expense_tracker.db"
+)
 
 # Keep in sync with the CHECK constraint on expenses.category below.
 CATEGORIES = (
@@ -128,6 +132,23 @@ def update_expense(
             "UPDATE expenses SET amount = ?, category = ?, date = ?, "
             "description = ? WHERE id = ? AND user_id = ?",
             (amount, category, expense_date, description, expense_id, user_id),
+        )
+        conn.commit()
+        return cursor.rowcount
+    finally:
+        conn.close()
+
+
+def delete_expense_by_id(expense_id, user_id):
+    """Delete one of `user_id`'s expenses and return the number of rows deleted.
+
+    Returns 0 if the user has no expense with that id.
+    """
+    conn = get_db()
+    try:
+        cursor = conn.execute(
+            "DELETE FROM expenses WHERE id = ? AND user_id = ?",
+            (expense_id, user_id),
         )
         conn.commit()
         return cursor.rowcount

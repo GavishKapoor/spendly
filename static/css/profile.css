@@ -349,3 +349,55 @@
 .profile-edit-link:hover {
     text-decoration: underline;
 }
+
+/* Delete link in the transaction table */
+.profile-actions {
+    white-space: nowrap;
+}
+
+.profile-delete-link {
+    margin-left: 0.75rem;
+    color: var(--danger);
+    font-weight: 500;
+}
+
+.profile-delete-link:hover {
+    text-decoration: underline;
+}
+
+/* Delete confirmation page */
+.delete-details {
+    margin-bottom: 1rem;
+}
+
+.delete-detail {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.delete-detail dt {
+    color: var(--ink-muted);
+}
+
+/* A long description with no spaces must not widen the card. */
+.delete-detail dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: right;
+    font-weight: 500;
+}
+
+/* Two classes, so these outrank .btn-submit and its green hover. */
+.btn-submit.delete-submit {
+    border: 1px solid var(--danger);
+    background: var(--danger);
+    color: var(--paper);
+}
+
+.btn-submit.delete-submit:hover {
+    background: var(--danger-light);
+    color: var(--danger);
+}
