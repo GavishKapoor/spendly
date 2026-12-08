@@ -341,16 +341,18 @@ class TestProfileEditLinks:
         assert len(page.rows) == 3, "Expected one row per own expense"
         for row in page.rows:
             description = row["cells"][1]
+            row_id = expected[description]
             assert row["links"] == [
-                {"href": _url(expected[description]), "text": "Edit"}
-            ], f"Wrong edit link on row {description!r}"
+                {"href": _url(row_id), "text": "Edit"},
+                {"href": f"/expenses/{row_id}/delete", "text": "Delete"},
+            ], f"Wrong action links on row {description!r}"
 
     def test_profile_actions_is_the_last_column(self, auth_client,
                                                 expense_id):
         page = _page(auth_client.get("/profile"))
         assert page.headers == [
             "Date", "Description", "Category", "Amount", "Actions"]
-        assert page.rows[0]["cells"][-1] == "Edit"
+        assert page.rows[0]["cells"][-1] == "EditDelete"
 
 
 # ------------------------------------------------------------------ #

@@ -19,6 +19,7 @@ from werkzeug.security import check_password_hash
 from database.db import (
     CATEGORIES,
     create_user,
+    delete_expense_by_id,
     get_user_by_email,
     init_db,
     insert_expense,
@@ -39,7 +40,9 @@ app.secret_key = os.environ.get("SECRET_KEY", "spendly-dev-secret-key")
 
 with app.app_context():
     init_db()
-    seed_db()
+    # A public deployment sets SEED_DEMO_DATA=0: the demo password is known.
+    if os.environ.get("SEED_DEMO_DATA", "1") != "0":
+        seed_db()
 
 
 # ------------------------------------------------------------------ #
@@ -357,6 +360,24 @@ def edit_expense(id):
     )
 
 
+@app.route(
+    f"/expenses/<int(max={MAX_EXPENSE_ID}):id>/delete", methods=["GET", "POST"]
+)
+def delete_expense(id):
+    if _current_user() is None:
+        return redirect(url_for("login"))
+    user_id = session["user_id"]
+    expense = get_expense_by_id(id, user_id)
+    if expense is None:
+        abort(404)
+    if request.method == "POST":
+        if not delete_expense_by_id(id, user_id):
+            abort(404)
+        flash("Expense deleted.", "success")
+        return redirect(url_for("profile"))
+    return render_template("delete_expense.html", expense=expense)
+
+
 @app.route("/terms")
 def terms():
     return render_template("terms.html")
@@ -365,15 +386,6 @@ def terms():
 @app.route("/privacy")
 def privacy():
     return render_template("privacy.html")
-
-
-# ------------------------------------------------------------------ #
-# Placeholder routes — students will implement these                  #
-# ------------------------------------------------------------------ #
-
-@app.route("/expenses/<int:id>/delete")
-def delete_expense(id):
-    return "Delete expense — coming in Step 9"
 
 
 if __name__ == "__main__":
